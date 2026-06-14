@@ -1,0 +1,276 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartQ — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0f;--paper:#f5f3ee;--accent:#e85d2f;--blue:#2563eb;--muted:#8b8680;--border:#ddd9d0;--card:#fff;--green:#16a34a;--purple:#7c3aed;--orange:#d97706}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink)}
+
+/* NAV */
+.nav{background:var(--ink);padding:0 36px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:white;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.abadge{background:rgba(232,93,47,.2);color:var(--accent);border:1px solid rgba(232,93,47,.3);padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.nav-r{display:flex;align-items:center;gap:14px}
+.btn-nav{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);padding:7px 15px;border-radius:8px;font-size:13px;cursor:pointer;text-decoration:none;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn-nav:hover{background:rgba(255,255,255,.2);color:white}
+.ldot{width:8px;height:8px;background:#4ade80;border-radius:50%;display:inline-block;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* MAIN */
+.wrap{max-width:1400px;margin:0 auto;padding:30px 36px}
+.phdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.ptitle{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+.ptitle span{color:var(--accent)}
+.ctrls{display:flex;gap:10px;align-items:center}
+.btn{padding:11px 20px;border-radius:9px;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.btn-call{background:var(--accent);color:white}
+.btn-call:hover{background:#d44e20;transform:translateY(-1px);box-shadow:0 5px 18px rgba(232,93,47,.3)}
+.btn-call:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-reset{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.btn-reset:hover{background:#fee2e2}
+.btn-open{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0}
+.btn-closed{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.sc{background:var(--card);border-radius:13px;padding:22px 18px;border:1px solid var(--border);text-align:center}
+.sc.cur{background:var(--ink);border-color:var(--ink)}
+.sn{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;line-height:1;color:var(--ink)}
+.sc.cur .sn,.sc.cur .sl{color:white!important}
+.sc.cur .sl{opacity:.45}
+.sl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:5px}
+.s-acc{color:var(--accent)!important}.s-grn{color:var(--green)!important}.s-pur{color:var(--purple)!important}.s-org{color:var(--orange)!important}
+
+/* BANNER */
+.banner{background:linear-gradient(135deg,var(--accent) 0%,#c0392b 100%);border-radius:13px;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;color:white}
+.bnl .bll{font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.1em}
+.bnn{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;line-height:1}
+.bnu{opacity:.7;font-size:14px;margin-top:3px}
+.bnr{text-align:right;opacity:.55}
+
+/* TABLE CARD */
+.tcard{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.thdr{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:gap}
+.ttitle{font-family:'Syne',sans-serif;font-weight:700;font-size:15px}
+.tfilt{display:flex;align-items:center;gap:10px}
+.ftabs{display:flex;gap:3px}
+.ftab{padding:5px 13px;border-radius:6px;border:none;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--muted);transition:.15s}
+.ftab.active{background:var(--ink);color:white}
+.si{padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--paper);width:200px}
+.si:focus{border-color:var(--blue)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:11px 18px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:#faf9f6;border-bottom:1px solid var(--border)}
+td{padding:13px 18px;font-size:13px;border-bottom:1px solid #f5f3ee;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf9f6}
+.tn{font-family:'Syne',sans-serif;font-weight:800;font-size:19px}
+.un{font-weight:500}.ue{font-size:11px;color:var(--muted)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pill-waiting{background:#fef9c3;color:#854d0e}
+.pill-called{background:#ede9fe;color:#5b21b6}
+.pill-completed{background:#f0fdf4;color:#166534}
+.pill-cancelled{background:#f3f4f6;color:#6b7280}
+.abtn{padding:5px 13px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:.15s;font-family:'DM Sans',sans-serif}
+.ab-complete{background:#f0fdf4;color:var(--green)}.ab-complete:hover{background:#dcfce7}
+.empty-row td{text-align:center;padding:50px;color:var(--muted)}
+
+/* TOAST */
+.tc{position:fixed;bottom:26px;right:26px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink);color:white;padding:12px 17px;border-radius:10px;font-size:13px;box-shadow:0 8px 26px rgba(0,0,0,.2);animation:sup .3s ease;min-width:260px;display:flex;align-items:center;gap:8px}
+.toast.success{background:#166534}.toast.error{background:#dc2626}
+@keyframes sup{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+@media(max-width:1100px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){.wrap{padding:18px}.sgrid{grid-template-columns:repeat(2,1fr)}.banner{flex-direction:column;gap:14px}.thdr{flex-direction:column;align-items:flex-start;gap:10px}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:14px">
+    <a href="/" class="logo"><div class="logo-icon">🎫</div>SmartQ</a>
+    <span class="abadge">Admin Panel</span>
+  </div>
+  <div class="nav-r">
+    <span style="color:rgba(255,255,255,.45);font-size:13px;display:flex;align-items:center;gap:6px"><span class="ldot"></span>Live</span>
+    <a href="/dashboard/" class="btn-nav">User View</a>
+    <a href="/logout/" class="btn-nav">Sign Out</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="phdr">
+    <div>
+      <div class="ptitle">Queue <span>Control Panel</span></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:3px" id="dateDisp"></div>
+    </div>
+    <div class="ctrls">
+      <button class="btn {% if queue_settings.is_open %}btn-open{% else %}btn-closed{% endif %}" id="tglBtn" onclick="toggleQ()">
+        {% if queue_settings.is_open %}● Queue Open{% else %}● Queue Closed{% endif %}
+      </button>
+      <button class="btn btn-reset" onclick="resetQ()">🔄 Reset Day</button>
+      <button class="btn btn-call" id="callBtn" onclick="callNext()">📣 Call Next Token</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="sgrid">
+    <div class="sc cur"><div class="sn" id="curStat">{{ queue_settings.current_token|default:"—" }}</div><div class="sl">Now Serving</div></div>
+    <div class="sc"><div class="sn s-org" id="wStat">{{ stats.waiting }}</div><div class="sl">Waiting</div></div>
+    <div class="sc"><div class="sn s-pur" id="caStat">{{ stats.called }}</div><div class="sl">Being Called</div></div>
+    <div class="sc"><div class="sn s-grn" id="coStat">{{ stats.completed }}</div><div class="sl">Completed</div></div>
+    <div class="sc"><div class="sn" id="totStat">{{ stats.total }}</div><div class="sl">Total Today</div></div>
+  </div>
+
+  <!-- BANNER -->
+  <div class="banner" id="banner" {% if not queue_settings.current_token %}style="display:none"{% endif %}>
+    <div class="bnl">
+      <div class="bll">🔔 Currently Calling</div>
+      <div class="bnn" id="bnNum">{{ queue_settings.current_token }}</div>
+      <div class="bnu" id="bnUsr"></div>
+    </div>
+    <div class="bnr"><div style="font-size:46px">📣</div><div style="font-size:12px;margin-top:3px">Please proceed to counter</div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tcard">
+    <div class="thdr">
+      <div class="ttitle">All Tokens — Today</div>
+      <div class="tfilt">
+        <div class="ftabs">
+          <button class="ftab active" onclick="filterBy('all',this)">All</button>
+          <button class="ftab" onclick="filterBy('waiting',this)">Waiting</button>
+          <button class="ftab" onclick="filterBy('called',this)">Called</button>
+          <button class="ftab" onclick="filterBy('completed',this)">Completed</button>
+        </div>
+        <input class="si" placeholder="Search name / token..." oninput="doSearch(this.value)" id="si">
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Token #</th><th>Code</th><th>Customer</th><th>Service</th><th>Booked</th><th>Called</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="tbody">
+        {% for t in tokens %}
+        <tr class="tr" data-status="{{ t.status }}" data-id="{{ t.id }}" data-name="{{ t.user.get_full_name|lower }}{{ t.token_number }}">
+          <td><span class="tn">{{ t.token_number }}</span></td>
+          <td><code style="font-size:11px;color:var(--muted)">{{ t.token_code }}</code></td>
+          <td><div class="un">{{ t.user.get_full_name|default:t.user.username }}</div><div class="ue">{{ t.user.email }}</div></td>
+          <td>{{ t.service_type }}</td>
+          <td>{{ t.booked_at|date:"h:i A" }}</td>
+          <td>{{ t.called_at|date:"h:i A"|default:"—" }}</td>
+          <td><span class="pill pill-{{ t.status }}">{{ t.status }}</span></td>
+          <td>
+            {% if t.status == 'called' %}<button class="abtn ab-complete" onclick="completeT({{ t.id }},this)">✓ Done</button>
+            {% elif t.status == 'waiting' %}<span style="color:var(--muted);font-size:12px">Pending</span>
+            {% else %}<span style="color:var(--muted);font-size:12px">—</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="8">No tokens today. Queue is ready.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tc" id="tc"></div>
+
+<script>
+let curFilter='all', srch='';
+
+function csrf(){let v=null;document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith('csrftoken='))v=decodeURIComponent(c.slice(10))});return v}
+
+function toast(msg,type=''){
+  const tc=document.getElementById('tc');
+  const t=document.createElement('div');t.className='toast '+(type||'');
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✗':'ℹ'}</span> ${msg}`;
+  tc.appendChild(t);setTimeout(()=>t.remove(),4000);
+}
+
+async function callNext(){
+  const btn=document.getElementById('callBtn');
+  btn.disabled=true;btn.textContent='Calling...';
+  const r=await fetch('/admin/call-next/',{method:'POST',headers:{'X-CSRFToken':csrf()}});
+  const d=await r.json();
+  btn.disabled=false;btn.innerHTML='📣 Call Next Token';
+  if(d.success){toast(`Called Token #${d.token.number} — ${d.token.user}`,'success');refresh()}
+  else toast(d.error,'error');
+}
+
+async function completeT(id,btn){
+  btn.disabled=true;btn.textContent='...';
+  const r=await fetch(`/admin/complete-token/${id}/`,{method:'POST',headers:{'X-CSRFToken':csrf()}});
+  const d=await r.json();
+  if(d.success){toast('Marked as completed','success');refresh()}
+  else{btn.disabled=false;btn.textContent='✓ Done'}
+}
+
+async function resetQ(){
+  if(!confirm('Reset all waiting tokens for today?'))return;
+  const r=await fetch('/admin/reset-queue/',{method:'POST',headers:{'X-CSRFToken':csrf()}});
+  const d=await r.json();
+  if(d.success){toast('Queue reset','default');refresh()}
+}
+
+async function toggleQ(){
+  const r=await fetch('/admin/toggle-queue/',{method:'POST',headers:{'X-CSRFToken':csrf()}});
+  const d=await r.json();
+  const btn=document.getElementById('tglBtn');
+  if(d.is_open){btn.textContent='● Queue Open';btn.className='btn btn-open';toast('Queue is now open','success')}
+  else{btn.textContent='● Queue Closed';btn.className='btn btn-closed';toast('Queue is now closed')}
+}
+
+function filterBy(s,el){curFilter=s;document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));el.classList.add('active');apply()}
+function doSearch(q){srch=q.toLowerCase();apply()}
+function apply(){
+  document.querySelectorAll('.tr').forEach(r=>{
+    const ms=curFilter==='all'||r.dataset.status===curFilter;
+    const mq=!srch||r.dataset.name.includes(srch);
+    r.style.display=(ms&&mq)?'':'none';
+  });
+}
+
+async function refresh(){
+  const r=await fetch('/admin/tokens-api/');const d=await r.json();
+  document.getElementById('curStat').textContent=d.current_token||'—';
+  document.getElementById('wStat').textContent=d.stats.waiting;
+  document.getElementById('caStat').textContent=d.stats.called;
+  document.getElementById('coStat').textContent=d.stats.completed;
+  document.getElementById('totStat').textContent=d.stats.total;
+
+  const banner=document.getElementById('banner');
+  if(d.current_token>0){
+    const ct=d.tokens.find(t=>t.number===d.current_token);
+    document.getElementById('bnNum').textContent=d.current_token;
+    document.getElementById('bnUsr').textContent=ct?ct.user:'';
+    banner.style.display='flex';
+  } else banner.style.display='none';
+
+  const tbody=document.getElementById('tbody');
+  if(!d.tokens.length){tbody.innerHTML='<tr class="empty-row"><td colspan="8">No tokens today.</td></tr>';return}
+  tbody.innerHTML=d.tokens.map(t=>`
+    <tr class="tr" data-status="${t.status}" data-id="${t.id}" data-name="${t.user.toLowerCase()}${t.number}">
+      <td><span class="tn">${t.number}</span></td>
+      <td><code style="font-size:11px;color:var(--muted)">${t.code}</code></td>
+      <td><div class="un">${t.user}</div><div class="ue">${t.email}</div></td>
+      <td>${t.service_type}</td>
+      <td>${t.booked_at}</td>
+      <td>${t.called_at||'—'}</td>
+      <td><span class="pill pill-${t.status}">${t.status}</span></td>
+      <td>${t.status==='called'?`<button class="abtn ab-complete" onclick="completeT(${t.id},this)">✓ Done</button>`:t.status==='waiting'?'<span style="color:var(--muted);font-size:12px">Pending</span>':'<span style="color:var(--muted);font-size:12px">—</span>'}</td>
+    </tr>`).join('');
+  apply();
+}
+
+document.getElementById('dateDisp').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+setInterval(refresh,5000);
+</script>
+</body>
+</html>

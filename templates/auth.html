@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartQ — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#0a0a0f; --paper:#f5f3ee; --accent:#e85d2f; --blue:#2563eb;
+    --muted:#8b8680; --border:#ddd9d0; --card:#ffffff;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--paper);min-height:100vh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+
+  /* LEFT */
+  .left{background:var(--ink);padding:60px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .left::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(232,93,47,.3) 0%,transparent 70%);pointer-events:none}
+  .left::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.25) 0%,transparent 70%);pointer-events:none}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:white;display:flex;align-items:center;gap:12px}
+  .logo-icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .hero{z-index:1}
+  .hero h1{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;color:white;line-height:1.05;margin-bottom:18px}
+  .hero h1 span{color:var(--accent);display:block}
+  .hero p{color:rgba(255,255,255,.55);font-size:15px;line-height:1.7;max-width:360px}
+  .features{display:flex;flex-direction:column;gap:14px;z-index:1}
+  .feat{display:flex;align-items:center;gap:14px;color:rgba(255,255,255,.75);font-size:14px}
+  .dot{width:8px;height:8px;background:var(--accent);border-radius:50%;flex-shrink:0}
+
+  /* RIGHT */
+  .right{background:var(--paper);display:flex;align-items:center;justify-content:center;padding:60px 80px;overflow-y:auto}
+  .box{width:100%;max-width:420px}
+  .tabs{display:flex;margin-bottom:40px;border-bottom:2px solid var(--border)}
+  .tab{flex:1;padding:14px 20px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;transition:all .2s}
+  .tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+  .panel{display:none}.panel.active{display:block}
+  h2{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--ink);margin-bottom:6px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fg{margin-bottom:18px}
+  label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:7px}
+  input{width:100%;padding:13px 15px;background:white;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);outline:none;transition:all .2s}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .btn{width:100%;padding:15px;background:var(--ink);color:white;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s;margin-top:6px;position:relative}
+  .btn:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,93,47,.3)}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+  .alert{padding:11px 15px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+  .err{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;display:block}
+  .ok{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;display:block}
+
+  @media(max-width:860px){body{grid-template-columns:1fr}.left{display:none}.right{padding:40px 28px}}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="logo"><div class="logo-icon">🎫</div>SmartQ</div>
+  <div class="hero">
+    <h1>Queue smarter,<span>not longer.</span></h1>
+    <p>Digital token management that eliminates crowding, saves time, and gives everyone real-time queue visibility.</p>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="dot"></div>Instant token booking</div>
+    <div class="feat"><div class="dot"></div>Live queue tracking</div>
+    <div class="feat"><div class="dot"></div>Real-time notifications</div>
+    <div class="feat"><div class="dot"></div>Full admin control panel</div>
+    <div class="feat"><div class="dot"></div>Complete token history</div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="box">
+    <div class="tabs">
+      <button class="tab active" onclick="go('login')">Sign In</button>
+      <button class="tab" onclick="go('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="panel active" id="loginPanel">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to access your queue dashboard</p>
+      <div id="loginAlert" class="alert"></div>
+      <div class="fg"><label>Email</label><input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="fg"><label>Password</label><input type="password" id="lPass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="panel" id="registerPanel">
+      <h2>Join SmartQ</h2>
+      <p class="sub">Create an account to start booking tokens</p>
+      <div id="regAlert" class="alert"></div>
+      <div class="row">
+        <div class="fg"><label>First Name</label><input type="text" id="rFirst" placeholder="John"></div>
+        <div class="fg"><label>Last Name</label><input type="text" id="rLast" placeholder="Doe"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="rEmail" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="rPass" placeholder="Min. 8 characters"></div>
+      <div class="fg"><label>Confirm Password</label><input type="password" id="rConf" placeholder="Repeat password"></div>
+      <button class="btn" id="regBtn" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function csrf(){let v=null;document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith('csrftoken='))v=decodeURIComponent(c.slice(10))});return v}
+function go(tab){
+  ['login','register'].forEach((t,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',t===tab);
+    document.getElementById(t+'Panel').classList.toggle('active',t===tab);
+  });
+}
+function alert2(id,msg,type){const e=document.getElementById(id);e.className='alert '+(type==='ok'?'ok':'err');e.textContent=msg}
+
+async function doLogin(){
+  const btn=document.getElementById('loginBtn');
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  if(!email||!pass){alert2('loginAlert','Please fill in all fields','err');return}
+  btn.disabled=true;btn.textContent='Signing in...';
+  const fd=new FormData();fd.append('email',email);fd.append('password',pass);fd.append('csrfmiddlewaretoken',csrf());
+  const r=await fetch('/login/',{method:'POST',body:fd});
+  const d=await r.json();
+  btn.disabled=false;btn.textContent='Sign In';
+  if(d.success){alert2('loginAlert','Redirecting...','ok');location.href=d.redirect}
+  else alert2('loginAlert',d.error,'err');
+}
+
+async function doRegister(){
+  const btn=document.getElementById('regBtn');
+  const pass=document.getElementById('rPass').value;
+  const conf=document.getElementById('rConf').value;
+  if(pass!==conf){alert2('regAlert','Passwords do not match','err');return}
+  if(pass.length<8){alert2('regAlert','Password must be at least 8 characters','err');return}
+  btn.disabled=true;btn.textContent='Creating account...';
+  const fd=new FormData();
+  fd.append('first_name',document.getElementById('rFirst').value.trim());
+  fd.append('last_name',document.getElementById('rLast').value.trim());
+  fd.append('email',document.getElementById('rEmail').value.trim());
+  fd.append('password',pass);fd.append('confirm_password',conf);
+  fd.append('csrfmiddlewaretoken',csrf());
+  const r=await fetch('/register/',{method:'POST',body:fd});
+  const d=await r.json();
+  btn.disabled=false;btn.textContent='Create Account';
+  if(d.success){alert2('regAlert','Account created! Redirecting...','ok');location.href=d.redirect}
+  else alert2('regAlert',d.error,'err');
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(document.getElementById('loginPanel').classList.contains('active'))doLogin();
+  else doRegister();
+});
+</script>
+</body>
+</html>

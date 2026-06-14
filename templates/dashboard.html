@@ -1,0 +1,339 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartQ — My Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0f;--paper:#f5f3ee;--accent:#e85d2f;--blue:#2563eb;--muted:#8b8680;--border:#ddd9d0;--card:#fff;--green:#16a34a;--purple:#7c3aed}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+
+/* NAV */
+.nav{background:var(--ink);padding:0 36px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:white;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-r{display:flex;align-items:center;gap:16px}
+.nav-user{color:rgba(255,255,255,.65);font-size:14px}
+.nav-user strong{color:white}
+.nb{position:relative;background:rgba(255,255,255,.1);border:none;color:white;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.nb:hover{background:rgba(255,255,255,.2)}
+.nbadge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:white;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.btn-out{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);padding:7px 15px;border-radius:8px;font-size:13px;cursor:pointer;text-decoration:none;transition:.2s}
+.btn-out:hover{background:rgba(255,255,255,.2);color:white}
+
+/* LAYOUT */
+.wrap{max-width:1200px;margin:0 auto;padding:36px;display:grid;grid-template-columns:1fr 360px;gap:28px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:14px;padding:26px;border:1px solid var(--border)}
+.ctitle{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+
+/* QUEUE HERO */
+.qhero{background:var(--ink);border-radius:14px;padding:32px;color:white;margin-bottom:22px;position:relative;overflow:hidden}
+.qhero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(232,93,47,.4) 0%,transparent 70%);pointer-events:none}
+.qlabel{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.45);margin-bottom:6px}
+.qnum{font-family:'Syne',sans-serif;font-size:70px;font-weight:800;line-height:1;position:relative;z-index:1}
+.qsub{margin-top:8px}
+.qstats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:24px;position:relative;z-index:1}
+.qstat{background:rgba(255,255,255,.08);border-radius:10px;padding:13px;text-align:center}
+.qsn{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white}
+.qsl{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:500}
+.sopen{background:#f0fdf4;color:var(--green)}.sclosed{background:#fef2f2;color:#dc2626}
+
+/* ACTIVE TOKEN */
+.atcard{background:linear-gradient(135deg,#7c3aed 0%,#4f46e5 100%);border-radius:14px;padding:26px;color:white;margin-bottom:22px;position:relative;overflow:hidden}
+.atcard::after{content:'';position:absolute;bottom:-30px;right:-30px;width:110px;height:110px;border-radius:50%;border:18px solid rgba(255,255,255,.08)}
+.tnum{font-family:'Syne',sans-serif;font-size:54px;font-weight:800;line-height:1}
+.tcode{font-size:11px;opacity:.55;margin-top:3px;font-family:monospace;letter-spacing:.1em}
+.called-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;margin-top:10px;animation:pblink 1.5s ease-in-out infinite}
+@keyframes pblink{0%,100%{opacity:1}50%{opacity:.7}}
+.btn-cancel{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:white;padding:7px 15px;border-radius:8px;font-size:13px;cursor:pointer;margin-top:14px;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn-cancel:hover{background:rgba(255,255,255,.25)}
+
+/* SERVICE GRID */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.scard{border:1.5px solid var(--border);border-radius:11px;padding:15px 10px;text-align:center;cursor:pointer;transition:.2s;background:white}
+.scard:hover{border-color:var(--blue)}
+.scard.sel{border-color:var(--accent);background:#fff5f0}
+.scard .icon{font-size:26px;margin-bottom:7px}
+.scard .name{font-size:11px;font-weight:500;color:var(--ink)}
+.btn-book{width:100%;padding:16px;background:var(--accent);color:white;border:none;border-radius:11px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-book:hover{background:#d44e20;transform:translateY(-2px);box-shadow:0 8px 22px rgba(232,93,47,.35)}
+.btn-book:disabled{background:var(--muted);cursor:not-allowed;transform:none;box-shadow:none}
+
+/* TABLE */
+.htbl{width:100%;border-collapse:collapse}
+.htbl th{text-align:left;padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border)}
+.htbl td{padding:11px 10px;font-size:13px;border-bottom:1px solid #f0ede6}
+.htbl tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase}
+.pill-waiting{background:#fef9c3;color:#854d0e}
+.pill-called{background:#ede9fe;color:#5b21b6}
+.pill-completed{background:#f0fdf4;color:#166534}
+.pill-cancelled{background:#f3f4f6;color:#6b7280}
+
+/* NOTIF PANEL */
+.npanel{position:fixed;top:62px;right:0;width:330px;background:white;border-left:1px solid var(--border);border-bottom-left-radius:14px;box-shadow:-4px 8px 28px rgba(0,0,0,.12);z-index:200;transform:translateX(100%);transition:transform .3s ease;max-height:480px;overflow-y:auto}
+.npanel.open{transform:translateX(0)}
+.nhdr{padding:14px 18px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.nitem{padding:12px 18px;border-bottom:1px solid #f8f6f2;font-size:13px;line-height:1.5}
+.nitem:last-child{border-bottom:none}
+.ntime{font-size:11px;color:var(--muted);margin-top:3px}
+.nempty{padding:28px 18px;text-align:center;color:var(--muted);font-size:13px}
+
+/* LIVE QUEUE */
+.qitem{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;margin-bottom:5px}
+.qitem.first{background:#fef9f0;border:1px solid #fed7aa}
+.qnum2{font-family:'Syne',sans-serif;font-weight:800;font-size:21px}
+.first .qnum2{color:var(--accent)}
+
+/* TOAST */
+.tc{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink);color:white;padding:13px 18px;border-radius:11px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);animation:sup .3s ease;min-width:270px;display:flex;align-items:center;gap:9px}
+.toast.success{background:#166534}.toast.error{background:#dc2626}
+@keyframes sup{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.ldot{width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .ei{font-size:36px;margin-bottom:10px}
+
+@media(max-width:880px){.wrap{grid-template-columns:1fr;padding:18px}.sgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="/dashboard/" class="logo"><div class="logo-icon">🎫</div>SmartQ</a>
+  <div class="nav-r">
+    <span class="ldot"></span>
+    <span class="nav-user">Hello, <strong>{{ request.user.first_name|default:request.user.username }}</strong></span>
+    <button class="nb" onclick="toggleNotif()" id="nbtn">
+      🔔
+      <div class="nbadge" id="nbadge" style="display:{% if unread_count %}flex{% else %}none{% endif %}">{{ unread_count }}</div>
+    </button>
+    {% if request.user.is_staff %}<a href="/admin-dashboard/" class="btn-out">Admin Panel</a>{% endif %}
+    <a href="/logout/" class="btn-out">Sign Out</a>
+  </div>
+</nav>
+
+<!-- NOTIF PANEL -->
+<div class="npanel" id="npanel">
+  <div class="nhdr">Notifications<button onclick="markRead()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer">Mark all read</button></div>
+  <div id="nlist">
+    {% for n in notifications %}
+    <div class="nitem">{{ n.message }}<div class="ntime">{{ n.created_at|date:"h:i A" }}</div></div>
+    {% empty %}<div class="nempty">No new notifications</div>{% endfor %}
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- LEFT -->
+  <div>
+    <!-- QUEUE HERO -->
+    <div class="qhero">
+      <div class="qlabel">Currently Serving</div>
+      <div class="qnum" id="curTok">{% if queue_settings.current_token > 0 %}{{ queue_settings.current_token }}{% else %}<span style="opacity:.3">—</span>{% endif %}</div>
+      <div class="qsub" id="qstat">
+        {% if queue_settings.is_open %}<span class="sbadge sopen">● Queue Open</span>{% else %}<span class="sbadge sclosed">● Queue Closed</span>{% endif %}
+      </div>
+      <div class="qstats">
+        <div class="qstat"><div class="qsn" id="wCnt">{{ waiting_count }}</div><div class="qsl">Waiting</div></div>
+        <div class="qstat"><div class="qsn" id="tCnt">{{ queue_settings.daily_token_counter }}</div><div class="qsl">Total Today</div></div>
+        <div class="qstat"><div class="qsn" id="cCnt">—</div><div class="qsl">Completed</div></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE TOKEN -->
+    <div id="atSection" {% if not active_token %}style="display:none"{% endif %}>
+      <div class="atcard">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:11px;opacity:.55;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">Your Token</div>
+            <div class="tnum" id="atNum">{% if active_token %}{{ active_token.token_number }}{% endif %}</div>
+            <div class="tcode" id="atCode">{% if active_token %}{{ active_token.token_code }}{% endif %}</div>
+            <div id="atStatus">
+              {% if active_token %}
+                {% if active_token.status == 'called' %}
+                  <div class="called-badge">🔔 You're being called! Go to counter.</div>
+                {% else %}
+                  <div style="opacity:.6;font-size:13px;margin-top:9px">Position: <strong id="atPos">{{ active_token.position_in_queue }}</strong></div>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+          <div style="text-align:right;opacity:.45;font-size:11px">
+            <div style="font-size:38px;margin-bottom:3px">🎫</div>
+            <div id="atSvc">{% if active_token %}{{ active_token.service_type }}{% endif %}</div>
+          </div>
+        </div>
+        <button class="btn-cancel" onclick="cancelToken()">✕ Cancel Token</button>
+      </div>
+    </div>
+
+    <!-- BOOKING -->
+    <div class="card" id="bookSection" {% if active_token %}style="display:none"{% endif %}>
+      <div class="ctitle">Book a Token</div>
+      <div class="sgrid">
+        <div class="scard sel" onclick="pickSvc(this,'General Service')"><div class="icon">🏢</div><div class="name">General</div></div>
+        <div class="scard" onclick="pickSvc(this,'Medical Consultation')"><div class="icon">🏥</div><div class="name">Medical</div></div>
+        <div class="scard" onclick="pickSvc(this,'Banking')"><div class="icon">🏦</div><div class="name">Banking</div></div>
+        <div class="scard" onclick="pickSvc(this,'Government Service')"><div class="icon">🏛️</div><div class="name">Government</div></div>
+        <div class="scard" onclick="pickSvc(this,'Bill Payment')"><div class="icon">📋</div><div class="name">Bills</div></div>
+        <div class="scard" onclick="pickSvc(this,'Customer Support')"><div class="icon">💬</div><div class="name">Support</div></div>
+      </div>
+      <button class="btn-book" id="bookBtn" onclick="bookToken()" {% if not queue_settings.is_open %}disabled{% endif %}>
+        🎫 Get My Token
+      </button>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="card" style="margin-top:22px">
+      <div class="ctitle">Token History <span style="font-size:12px;font-weight:400;color:var(--muted)">Last 10</span></div>
+      {% if token_history %}
+      <table class="htbl">
+        <thead><tr><th>#</th><th>Service</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for t in token_history %}
+          <tr>
+            <td><strong>{{ t.token_number }}</strong></td>
+            <td>{{ t.service_type }}</td>
+            <td>{{ t.date|date:"M d, Y" }}</td>
+            <td>{{ t.booked_at|date:"h:i A" }}</td>
+            <td><span class="pill pill-{{ t.status }}">{{ t.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty"><div class="ei">📭</div><p>No token history yet</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RIGHT: LIVE QUEUE -->
+  <div>
+    <div class="card">
+      <div class="ctitle">
+        Live Queue
+        <span style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:400;color:var(--muted)"><span class="ldot"></span>Live</span>
+      </div>
+      <div id="liveList"><div class="empty"><div class="ei">⏳</div><p>Loading queue...</p></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="tc" id="tc"></div>
+
+<script>
+let selSvc='General Service', atId={% if active_token %}{{ active_token.id }}{% else %}null{% endif %};
+
+function csrf(){let v=null;document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith('csrftoken='))v=decodeURIComponent(c.slice(10))});return v}
+
+function pickSvc(el,name){document.querySelectorAll('.scard').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');selSvc=name}
+
+function toast(msg,type=''){
+  const tc=document.getElementById('tc');
+  const t=document.createElement('div');t.className='toast '+(type||'');
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✗':'ℹ'}</span> ${msg}`;
+  tc.appendChild(t);setTimeout(()=>t.remove(),4000);
+}
+
+async function bookToken(){
+  const btn=document.getElementById('bookBtn');
+  btn.disabled=true;btn.textContent='Booking...';
+  const r=await fetch('/book-token/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},body:JSON.stringify({service_type:selSvc})});
+  const d=await r.json();
+  if(d.success){
+    const t=d.token;atId=t.id;
+    document.getElementById('atNum').textContent=t.number;
+    document.getElementById('atCode').textContent=t.code;
+    document.getElementById('atSvc').textContent=t.service_type;
+    document.getElementById('atStatus').innerHTML=`<div style="opacity:.6;font-size:13px;margin-top:9px">Position: <strong id="atPos">${t.waiting_ahead+1}</strong></div>`;
+    document.getElementById('atSection').style.display='block';
+    document.getElementById('bookSection').style.display='none';
+    toast(`Token #${t.number} booked!`,'success');
+  } else {
+    toast(d.error,'error');
+    btn.disabled=false;btn.innerHTML='🎫 Get My Token';
+  }
+}
+
+async function cancelToken(){
+  if(!atId||!confirm('Cancel your token?'))return;
+  const r=await fetch(`/cancel-token/${atId}/`,{method:'POST',headers:{'X-CSRFToken':csrf()}});
+  const d=await r.json();
+  if(d.success){
+    atId=null;
+    document.getElementById('atSection').style.display='none';
+    document.getElementById('bookSection').style.display='block';
+    document.getElementById('bookBtn').disabled=false;
+    document.getElementById('bookBtn').innerHTML='🎫 Get My Token';
+    toast('Token cancelled');
+  }
+}
+
+function toggleNotif(){document.getElementById('npanel').classList.toggle('open')}
+async function markRead(){
+  await fetch('/mark-notifications-read/');
+  document.getElementById('nbadge').style.display='none';
+  document.getElementById('nlist').innerHTML='<div class="nempty">No new notifications</div>';
+  document.getElementById('npanel').classList.remove('open');
+}
+
+async function poll(){
+  try{
+    const r=await fetch('/queue-status/');const d=await r.json();
+    document.getElementById('curTok').innerHTML=d.current_token>0?d.current_token:'<span style="opacity:.3">—</span>';
+    document.getElementById('wCnt').textContent=d.waiting_count;
+    document.getElementById('cCnt').textContent=d.completed_count;
+    document.getElementById('tCnt').textContent=d.waiting_count+d.completed_count+d.called_count;
+    document.getElementById('qstat').innerHTML=d.is_open
+      ?'<span class="sbadge sopen">● Queue Open</span>'
+      :'<span class="sbadge sclosed">● Queue Closed</span>';
+    if(d.active_token){
+      const at=d.active_token;
+      document.getElementById('atNum').textContent=at.number;
+      document.getElementById('atStatus').innerHTML=at.status==='called'
+        ?'<div class="called-badge">🔔 You\'re being called! Go to counter.</div>'
+        :`<div style="opacity:.6;font-size:13px;margin-top:9px">Position: <strong>${at.position}</strong></div>`;
+    }
+    if(d.unread_notifications>0){
+      document.getElementById('nbadge').textContent=d.unread_notifications;
+      document.getElementById('nbadge').style.display='flex';
+      if(d.notifications.length>0) toast(d.notifications[0].message);
+      document.getElementById('nlist').innerHTML=d.notifications.map(n=>`<div class="nitem">${n.message}<div class="ntime">${n.created_at}</div></div>`).join('');
+    }
+  }catch(e){}
+}
+
+async function loadQueue(){
+  try{
+    const r=await fetch('/admin/tokens-api/');
+    if(!r.ok)return;
+    const d=await r.json();
+    const waiting=d.tokens.filter(t=>t.status==='waiting').slice(0,15);
+    const el=document.getElementById('liveList');
+    if(!waiting.length){el.innerHTML='<div class="empty"><div class="ei">✅</div><p>No tokens waiting</p></div>';return}
+    el.innerHTML=waiting.map((t,i)=>`
+      <div class="qitem ${i===0?'first':''}">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="qnum2">${t.number}</div>
+          <div><div style="font-size:13px;font-weight:500">${t.user}</div><div style="font-size:11px;color:var(--muted)">${t.service_type}</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">${t.booked_at}</div>
+      </div>`).join('');
+  }catch(e){}
+}
+
+poll();loadQueue();
+setInterval(()=>{poll();loadQueue()},5000);
+document.addEventListener('click',e=>{if(!e.target.closest('#npanel')&&!e.target.closest('#nbtn'))document.getElementById('npanel').classList.remove('open')});
+</script>
+</body>
+</html>
