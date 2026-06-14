@@ -251,13 +251,11 @@ Displays:
 
 G.B. Prathab Adithya
 
-Bachelor of Engineering (Computer Science and Engineering)
+Bachelor of Science (Artificial Intelligence and Machine Learning)
 
-Email: [your-email@example.com](mailto:your-email@example.com)
+Email: [innovatorsdesk05@gmail.com]
 
-LinkedIn: your-linkedin-profile
-
-GitHub: your-github-profile
+LinkedIn: https://www.linkedin.com/in/prathab-adithya-gb-student
 
 ---
 
